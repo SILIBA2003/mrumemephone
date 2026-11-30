@@ -1,0 +1,993 @@
+<!DOCTYPE html>
+<html lang="sw">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Mfumo wa Mauzo na Biashara</title>
+    
+    <!-- Link ya CSS -->
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+    <!-- AUTHENTICATION SECTION (Login, Signup & Forgot Password) -->
+    <div id="auth-container" class="container">
+        <!-- Login Box -->
+        <div class="form-box" id="login-box">
+            <h2>Ingia Kwenye Mfumo (Login)</h2>
+            <form id="login-form">
+                <input type="email" id="login-email" placeholder="Barua Pepe (Email)" required>
+                <input type="password" id="login-password" placeholder="Neno la Siri (Password)" required>
+                
+                <div class="terms" style="justify-content: space-between; display: flex; align-items: center;">
+                    <div>
+                        <input type="checkbox" id="remember-me" style="width: auto; margin-right: 5px;">
+                        <label for="remember-me">Kumbuka password</label>
+                    </div>
+                    <a href="#" onclick="toggleAuth('forgot')" style="font-size: 12px; color: #007bff; text-decoration: none;">Umesahau password?</a>
+                </div>
+
+                <button type="submit" class="btn">Ingia</button>
+            </form>
+            <p style="margin-top: 15px;">Huna akaunti? <a href="#" onclick="toggleAuth('signup')">Jisajili hapa</a></p>
+        </div>
+
+        <!-- Signup Box -->
+        <div class="form-box" id="signup-box" style="display: none;">
+            <h2>Fomu ya Kusajili (Registration)</h2>
+            <form id="signup-form">
+                <input type="text" id="signup-name" placeholder="Jina Kamili (Full Name)" required>
+                <input type="email" id="signup-email" placeholder="Barua Pepe (Email Address)" required>
+                <input type="password" id="signup-password" placeholder="Neno la Siri (Password)" required>
+                <select id="signup-gender" required>
+                    <option value="">Chagua Jinsia (Gender)</option>
+                    <option value="Mwanaume">Mwanaume</option>
+                    <option value="Mwanamke">Mwanamke</option>
+                </select>
+                <div class="terms">
+                    <input type="checkbox" id="terms" required>
+                    <label for="terms">I agree to the terms and conditions and privacy policy</label>
+                </div>
+                <button type="submit" class="btn">Sign Up</button>
+            </form>
+            <p style="margin-top: 15px;">Una akaunti tayari? <a href="#" onclick="toggleAuth('login')">Login</a></p>
+        </div>
+
+        <!-- Forgot Password Box -->
+        <div class="form-box" id="forgot-box" style="display: none;">
+            <h2>Badilisha Neno la Siri</h2>
+            <form id="forgot-form">
+                <input type="email" id="forgot-email" placeholder="Weka Barua Pepe au Namba yako" required>
+                <input type="password" id="new-password" placeholder="Weka Neno Jipya la Siri (New Password)" required>
+                <button type="submit" class="btn" style="background-color: #ffc107; color: black;">Hifadhi Password Mpya</button>
+            </form>
+            <p style="margin-top: 15px;"><a href="#" onclick="toggleAuth('login')">Rudi kwenye Login</a></p>
+        </div>
+    </div>
+
+    <!-- MAIN DASHBOARD -->
+    <div id="dashboard-container" style="display: none;">
+        <header>
+            <div class="logo">Mfumo wa Biashara</div>
+            <nav>
+                <button onclick="switchTab('mauzo-tab', event)" class="tab-btn active">Mauzo ya Leo</button>
+                <button onclick="switchTab('wiki-tab', event)" class="tab-btn">Ripoti za Wiki</button>
+                <button onclick="switchTab('mwezi-tab', event)" class="tab-btn">Ripoti za Mwezi</button>
+                <button onclick="switchTab('mwaka-tab', event)" class="tab-btn">Ripoti za Mwaka</button>
+                <button onclick="switchTab('order-tab', event)" class="tab-btn">Oda</button>
+                <button onclick="logout()" class="btn-logout">Toka (Logout)</button>
+            </nav>
+        </header>
+
+        <div class="date-banner">
+            <span id="current-datetime">Tarehe na Wakati</span>
+        </div>
+
+        <main>
+            <!-- 1. MAUZO YA LEO -->
+            <section id="mauzo-tab" class="tab-content active">
+                <h2>Mauzo ya Leo</h2>
+                <div class="card">
+                    <h3>Ingiza Mauzo Mapya</h3>
+                    <form id="sale-form">
+                        <input type="text" id="item-name" placeholder="Jina la Bidhaa" required>
+                        <input type="number" id="item-qty" placeholder="Idadi" required>
+                        <input type="number" id="item-price" placeholder="Gharama/Bei (Tsh)" required>
+                        <button type="submit" class="btn">Hifadhi Mauzo</button>
+                    </form>
+                </div>
+
+                <div class="card">
+                    <h3>Orodha ya Mauzo ya Siku Hii</h3>
+                    <table id="sales-table">
+                        <thead>
+                            <tr>
+                                <th>Jina la Bidhaa</th>
+                                <th>Idadi</th>
+                                <th>Gharama (Tsh)</th>
+                                <th>Jumla</th>
+                                <th>Muda</th>
+                            </tr>
+                        </thead>
+                        <tbody id="sales-list"></tbody>
+                    </table>
+                    <h4>Jumla Kuu ya Leo: <span id="daily-total">0</span> Tsh</h4>
+                </div>
+            </section>
+
+            <!-- 2. RIPOTI ZA WIKI -->
+            <section id="wiki-tab" class="tab-content">
+                <h2>Ripoti za Wiki</h2>
+                <p>Inajumuisha ripoti ya siku 7 zilizopita. Chagua siku kuona bidhaa zilizohifadhiwa:</p>
+                <div class="week-days">
+                    <button onclick="loadWeekDay('Jumatatu')">Jumatatu</button>
+                    <button onclick="loadWeekDay('Jumanne')">Jumanne</button>
+                    <button onclick="loadWeekDay('Jumatano')">Jumatano</button>
+                    <button onclick="loadWeekDay('Alhamisi')">Alhamisi</button>
+                    <button onclick="loadWeekDay('Ijumaa')">Ijumaa</button>
+                    <button onclick="loadWeekDay('Jumamosi')">Jumamosi</button>
+                    <button onclick="loadWeekDay('Jumapili')">Jumapili</button>
+                </div>
+                <div class="card" id="weekday-details" style="margin-top: 15px;">
+                    <h3>Taarifa ya Siku: <span id="selected-day-title">-</span></h3>
+                    <div id="weekday-content">
+                        <p>Bonyeza siku hapo juu kuona mauzo yake kutoka kwenye database.</p>
+                    </div>
+                </div>
+            </section>
+
+            <!-- 3. RIPOTI ZA MWEZI -->
+            <section id="mwezi-tab" class="tab-content">
+                <h2>Ripoti za Mwezi</h2>
+                <div class="card">
+                    <p>Muhtasari wa mwezi huu:</p>
+                    <h3>Jumla ya Mwezi Mzima: <span id="monthly-total">0</span> Tsh</h3>
+                </div>
+            </section>
+
+            <!-- 4. RIPOTI ZA MWAKA -->
+            <section id="mwaka-tab" class="tab-content">
+                <h2>Ripoti za Mwaka</h2>
+                <div class="card">
+                    <input type="text" id="search-month" placeholder="Tafuta mwezi (mfano: Oktoba)..." onkeyup="searchYearlyData()">
+                    <div id="yearly-stats" style="margin-top: 15px;">
+                        <p>Takwimu za mauzo ya mwaka mzima zinaonekana hapa.</p>
+                    </div>
+                </div>
+            </section>
+
+            <!-- 5. ODA (ORDERS) -->
+            <section id="order-tab" class="tab-content">
+                <h2>Sehemu ya Oda (Orders)</h2>
+                <div class="card">
+                    <h3>Andika Oda ya Mteja</h3>
+                    <form id="order-form">
+                        <input type="text" id="order-customer" placeholder="Jina la Mteja" required>
+                        
+                        <div id="order-items-container">
+                            <div class="order-row-item" style="display: flex; gap: 10px; margin-bottom: 10px;">
+                                <input type="text" class="item-name" placeholder="Bidhaa" style="flex: 2;">
+                                <input type="number" class="item-qty" placeholder="Idadi" style="flex: 1;">
+                                <input type="number" class="item-price" placeholder="Gharama" style="flex: 1;">
+                            </div>
+                        </div>
+                        
+                        <button type="button" onclick="addOrderItemRow()" class="btn" style="background-color: #6c757d; margin-bottom: 10px;">+ Ongeza Bidhaa Nyingine</button>
+                        <button type="submit" class="btn" style="background-color: #28a745;">Hifadhi na Tuma Oda</button>
+                    </form>
+                </div>
+
+                <div class="card">
+                    <h3>Oda Zilizowekwa</h3>
+                    <table id="orders-table">
+                        <thead>
+                            <tr>
+                                <th>Mteja</th>
+                                <th>Bidhaa, Idadi & Gharama</th>
+                                <th>Jumla</th>
+                                <th>Tuma (WhatsApp / SMS)</th>
+                            </tr>
+                        </thead>
+                        <tbody id="orders-list"></tbody>
+                    </table>
+                </div>
+            </section>
+        </main>
+    </div>
+
+    <!-- JAVASCRIPT IMESUKWA NDANI YA HTML HIYOHIYOH -->
+    <script>
+        window.onload = function() {
+            const now = new Date();
+            const options = { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' };
+            document.getElementById('current-datetime').innerText = "Leo: " + now.toLocaleDateString('sw-TZ', options);
+
+            const savedEmail = localStorage.getItem('saved_email');
+            const savedPass = localStorage.getItem('saved_pass');
+            if (savedEmail && savedPass) {
+                document.getElementById('login-email').value = savedEmail;
+                document.getElementById('login-password').value = savedPass;
+                document.getElementById('remember-me').checked = true;
+            }
+
+            loadTodaySales();
+        };
+
+        function toggleAuth(type) {
+            document.getElementById('login-box').style.display = 'none';
+            document.getElementById('signup-box').style.display = 'none';
+            document.getElementById('forgot-box').style.display = 'none';
+
+            if (type === 'signup') {
+                document.getElementById('signup-box').style.display = 'block';
+            } else if (type === 'forgot') {
+                document.getElementById('forgot-box').style.display = 'block';
+            } else {
+                document.getElementById('login-box').style.display = 'block';
+            }
+        }
+
+        document.getElementById('login-form').addEventListener('submit', function(e) {
+            e.preventDefault();
+            const email = document.getElementById('login-email').value;
+            const pass = document.getElementById('login-password').value;
+            const remember = document.getElementById('remember-me').checked;
+
+            if (remember) {
+                localStorage.setItem('saved_email', email);
+                localStorage.setItem('saved_pass', pass);
+            } else {
+                localStorage.removeItem('saved_email');
+                localStorage.removeItem('saved_pass');
+            }
+
+            document.getElementById('auth-container').style.display = 'none';
+            document.getElementById('dashboard-container').style.display = 'block';
+        });
+
+        document.getElementById('signup-form').addEventListener('submit', function(e) {
+            e.preventDefault();
+            alert('Usajili umefanikiwa! Tafadhali ingia sasa.');
+            toggleAuth('login');
+        });
+
+        document.getElementById('forgot-form').addEventListener('submit', function(e) {
+            e.preventDefault();
+            const email = document.getElementById('forgot-email').value;
+            const newPass = document.getElementById('new-password').value;
+
+            localStorage.setItem('saved_email', email);
+            localStorage.setItem('saved_pass', newPass);
+
+            alert('Neno la siri limebadilishwa kikamilifu! Unaweza kuingia sasa.');
+            document.getElementById('login-email').value = email;
+            document.getElementById('login-password').value = newPass;
+            toggleAuth('login');
+        });
+
+        function logout() {
+            document.getElementById('dashboard-container').style.display = 'none';
+            document.getElementById('auth-container').style.display = 'flex';
+        }
+
+        function switchTab(tabId, event) {
+            const contents = document.querySelectorAll('.tab-content');
+            contents.forEach(content => content.classList.remove('active'));
+
+            const buttons = document.querySelectorAll('.tab-btn');
+            buttons.forEach(btn => btn.classList.remove('active'));
+
+            document.getElementById(tabId).classList.add('active');
+            event.currentTarget.classList.add('active');
+        }
+
+        function getTodayName() {
+            const days = ['Jumapili', 'Jumatatu', 'Jumanne', 'Jumatano', 'Alhamisi', 'Ijumaa', 'Jumamosi'];
+            return days[new Date().getDay()];
+        }
+
+        // ==========================================
+        // SEHEMU YA KUTUMA DATA KWENDA PHP NA MYSQL
+        // ==========================================
+        function saveSaleToDB(name, qty, price, total, time) {
+            let currentDay = getTodayName();
+            
+            let saleData = {
+                day: currentDay,
+                name: name,
+                qty: qty,
+                price: price,
+                total: total,
+                time: time
+            };
+
+            // Kutuma data kwenda faili la PHP
+            fetch('save_sale.php', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                },
+                body: JSON.stringify(saleData)
+            })
+            .then(response => response.json())
+            .then(data => {
+                console.log(data.message);
+                loadTodaySales(); // Pakia upya meza baada ya kuhifadhi
+            })
+            .catch((error) => {
+                console.error('Hitilafu:', error);
+            });
+        }
+
+        // Kusoma data za leo kutoka MySQL kupitia PHP
+        function loadTodaySales() {
+            let currentDay = getTodayName();
+            const tableList = document.getElementById('sales-list');
+            tableList.innerHTML = '';
+            let totalSalesAmount = 0;
+
+            fetch(`get_sales.php?day=${currentDay}`)
+            .then(response => response.json())
+            .then(daySales => {
+                daySales.forEach(sale => {
+                    const newRow = document.createElement('tr');
+                    newRow.innerHTML = `<td>${sale.name}</td><td>${sale.qty}</td><td>${sale.price}</td><td>${sale.total}</td><td>${sale.time}</td>`;
+                    tableList.appendChild(newRow);
+                    totalSalesAmount += parseFloat(sale.total);
+                });
+
+                document.getElementById('daily-total').innerText = totalSalesAmount;
+                document.getElementById('monthly-total').innerText = totalSalesAmount;
+            })
+            .catch(error => console.error('Imeshindikana kupata data:', error));
+        }
+
+        document.getElementById('sale-form').addEventListener('submit', function(e) {
+            e.preventDefault();
+            const name = document.getElementById('item-name').value;
+            const qty = parseInt(document.getElementById('item-qty').value);
+            const price = parseFloat(document.getElementById('item-price').value);
+            const total = qty * price;
+            const timeNow = new Date().toLocaleTimeString();
+
+            saveSaleToDB(name, qty, price, total, timeNow);
+            document.getElementById('sale-form').reset();
+            alert('Mauzo yamehifadhiwa kwenye database ya MySQL!');
+        });
+
+        function addOrderItemRow() {
+            const container = document.getElementById('order-items-container');
+            const row = document.createElement('div');
+            row.className = 'order-row-item';
+            row.style.display = 'flex';
+            row.style.gap = '10px';
+            row.style.marginBottom = '10px';
+            row.innerHTML = `
+                <input type="text" class="item-name" placeholder="Bidhaa" style="flex: 2;">
+                <input type="number" class="item-qty" placeholder="Idadi" style="flex: 1;">
+                <input type="number" class="item-price" placeholder="Gharama" style="flex: 1;">
+            `;
+            container.appendChild(row);
+        }
+
+        document.getElementById('order-form').addEventListener('submit', function(e) {
+            e.preventDefault();
+            const customerName = document.getElementById('order-customer').value;
+            const nameInputs = document.querySelectorAll('.item-name');
+            const qtyInputs = document.querySelectorAll('.item-qty');
+            const priceInputs = document.querySelectorAll('.item-price');
+            const timeNow = new Date().toLocaleTimeString();
+
+            let orderSummaryText = "";
+            let grandTotal = 0;
+            let countSaved = 0;
+
+            for (let i = 0; i < nameInputs.length; i++) {
+                let bName = nameInputs[i].value.trim();
+                let bQty = parseInt(qtyInputs[i].value) || 0;
+                let bPrice = parseFloat(priceInputs[i].value) || 0;
+
+                if (bName !== "" && bQty > 0) {
+                    let bTotal = bQty * bPrice;
+                    countSaved++;
+                    orderSummaryText += `${countSaved}. ${bName} (Idadi: ${bQty}, Bei: ${bPrice})<br>`;
+                    grandTotal += bTotal;
+
+                    saveSaleToDB(`Oda (${customerName}): ${bName}`, bQty, bPrice, bTotal, timeNow);
+                }
+            }
+
+            if (countSaved === 0) {
+                alert('Tafadhali jaza angalau bidhaa moja!');
+                return;
+            }
+
+            const ordersList = document.getElementById('orders-list');
+            const orderRow = document.createElement('tr');
+            orderRow.innerHTML = `
+                <td><b>${customerName}</b></td>
+                <td>${orderSummaryText}</td>
+                <td><b>${grandTotal} Tsh</b></td>
+                <td>
+                    <button onclick="shareWhatsApp('${customerName}', '${orderSummaryText.replace(/<br>/g, ', ')}', ${grandTotal})" style="background: #25d366; color: white; border: none; padding: 6px 10px; cursor: pointer; border-radius: 4px; margin-right: 5px; font-weight: bold;">WhatsApp</button>
+                    <button onclick="shareSMS('${customerName}', '${orderSummaryText.replace(/<br>/g, ', ')}', ${grandTotal})" style="background: #ffc107; color: black; border: none; padding: 6px 10px; cursor: pointer; border-radius: 4px; font-weight: bold;">SMS</button>
+                </td>
+            `;
+            ordersList.appendChild(orderRow);
+
+            document.getElementById('order-form').reset();
+            document.getElementById('order-items-container').innerHTML = `
+                <div class="order-row-item" style="display: flex; gap: 10px; margin-bottom: 10px;">
+                    <input type="text" class="item-name" placeholder="Bidhaa" style="flex: 2;">
+                    <input type="number" class="item-qty" placeholder="Idadi" style="flex: 1;">
+                    <input type="number" class="item-price" placeholder="Gharama" style="flex: 1;">
+                </div>
+            `;
+            
+            alert('Oda imehifadhiwa kwa mafanikio!');
+        });
+
+        function loadWeekDay(day) {
+            document.getElementById('selected-day-title').innerText = day;
+            let contentDiv = document.getElementById('weekday-content');
+
+            fetch(`get_sales.php?day=${day}`)
+            .then(response => response.json())
+            .then(daySales => {
+                if (daySales.length === 0) {
+                    contentDiv.innerHTML = `<p>Hakuna mauzo yaliyohifadhiwa kwa siku ya <b>${day}</b>.</p>`;
+                    return;
+                }
+
+                let htmlTable = `
+                    <table style="width:100%; border-collapse: collapse; margin-top:10px;">
+                        <thead>
+                            <tr style="background:#f8f9fa;">
+                                <th style="border:1px solid #ddd; padding:8px;">Bidhaa</th>
+                                <th style="border:1px solid #ddd; padding:8px;">Idadi</th>
+                                <th style="border:1px solid #ddd; padding:8px;">Gharama</th>
+                                <th style="border:1px solid #ddd; padding:8px;">Jumla</th>
+                                <th style="border:1px solid #ddd; padding:8px;">Muda</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                `;
+
+                let dayTotal = 0;
+                daySales.forEach(item => {
+                    htmlTable += `
+                        <tr>
+                            <td style="border:1px solid #ddd; padding:8px;">${item.name}</td>
+                            <td style="border:1px solid #ddd; padding:8px;">${item.qty}</td>
+                            <td style="border:1px solid #ddd; padding:8px;">${item.price}</td>
+                            <td style="border:1px solid #ddd; padding:8px;">${item.total}</td>
+                            <td style="border:1px solid #ddd; padding:8px;">${item.time}</td>
+                        </tr>
+                    `;
+                    dayTotal += parseFloat(item.total);
+                });
+
+                htmlTable += `</tbody></table><h4 style="margin-top:15px;">Jumla ya Siku ya ${day}: ${dayTotal} Tsh</h4>`;
+                contentDiv.innerHTML = htmlTable;
+            })
+            .catch(error => console.error('Hitilafu:', error));
+        }
+
+        function shareWhatsApp(customer, items, cost) {
+            const message = `Habari ${customer}, oda yako inayohusisha: ${items} yenye jumla ya Tsh ${cost} imepokelewa.`;
+            window.open(`https://wa.me/?text=${encodeURIComponent(message)}`, '_blank');
+        }
+
+        function shareSMS(customer, items, cost) {
+            const message = `Habari ${customer}, oda yako ya (${items}) yenye thamani ya Tsh ${cost} imepokelewa.`;
+            window.open(`sms:?body=${encodeURIComponent(message)}`);
+        }
+
+        function searchYearlyData() {
+            let query = document.getElementById('search-month').value.toLowerCase();
+            let stats = document.getElementById('yearly-stats');
+            if(query) {
+                stats.innerHTML = `<p>Matokeo ya utafutaji wa mwezi: <b>${query}</b> yanaonyesha takwimu kutoka kwenye database.</p>`;
+            } else {
+                stats.innerHTML = `<p>Takwimu za mwaka mzima zinaonekana hapa.</p>`;
+            }
+        }
+    </script>
+</body>
+</html><!DOCTYPE html>
+<html lang="sw">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Mfumo wa Mauzo na Biashara</title>
+    
+    <!-- Link ya CSS -->
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+    <!-- AUTHENTICATION SECTION (Login, Signup & Forgot Password) -->
+    <div id="auth-container" class="container">
+        <!-- Login Box -->
+        <div class="form-box" id="login-box">
+            <h2>Ingia Kwenye Mfumo (Login)</h2>
+            <form id="login-form">
+                <input type="email" id="login-email" placeholder="Barua Pepe (Email)" required>
+                <input type="password" id="login-password" placeholder="Neno la Siri (Password)" required>
+                
+                <div class="terms" style="justify-content: space-between; display: flex; align-items: center;">
+                    <div>
+                        <input type="checkbox" id="remember-me" style="width: auto; margin-right: 5px;">
+                        <label for="remember-me">Kumbuka password</label>
+                    </div>
+                    <a href="#" onclick="toggleAuth('forgot')" style="font-size: 12px; color: #007bff; text-decoration: none;">Umesahau password?</a>
+                </div>
+
+                <button type="submit" class="btn">Ingia</button>
+            </form>
+            <p style="margin-top: 15px;">Huna akaunti? <a href="#" onclick="toggleAuth('signup')">Jisajili hapa</a></p>
+        </div>
+
+        <!-- Signup Box -->
+        <div class="form-box" id="signup-box" style="display: none;">
+            <h2>Fomu ya Kusajili (Registration)</h2>
+            <form id="signup-form">
+                <input type="text" id="signup-name" placeholder="Jina Kamili (Full Name)" required>
+                <input type="email" id="signup-email" placeholder="Barua Pepe (Email Address)" required>
+                <input type="password" id="signup-password" placeholder="Neno la Siri (Password)" required>
+                <select id="signup-gender" required>
+                    <option value="">Chagua Jinsia (Gender)</option>
+                    <option value="Mwanaume">Mwanaume</option>
+                    <option value="Mwanamke">Mwanamke</option>
+                </select>
+                <div class="terms">
+                    <input type="checkbox" id="terms" required>
+                    <label for="terms">I agree to the terms and conditions and privacy policy</label>
+                </div>
+                <button type="submit" class="btn">Sign Up</button>
+            </form>
+            <p style="margin-top: 15px;">Una akaunti tayari? <a href="#" onclick="toggleAuth('login')">Login</a></p>
+        </div>
+
+        <!-- Forgot Password Box -->
+        <div class="form-box" id="forgot-box" style="display: none;">
+            <h2>Badilisha Neno la Siri</h2>
+            <form id="forgot-form">
+                <input type="email" id="forgot-email" placeholder="Weka Barua Pepe au Namba yako" required>
+                <input type="password" id="new-password" placeholder="Weka Neno Jipya la Siri (New Password)" required>
+                <button type="submit" class="btn" style="background-color: #ffc107; color: black;">Hifadhi Password Mpya</button>
+            </form>
+            <p style="margin-top: 15px;"><a href="#" onclick="toggleAuth('login')">Rudi kwenye Login</a></p>
+        </div>
+    </div>
+
+    <!-- MAIN DASHBOARD -->
+    <div id="dashboard-container" style="display: none;">
+        <header>
+            <div class="logo">Mfumo wa Biashara</div>
+            <nav>
+                <button onclick="switchTab('mauzo-tab', event)" class="tab-btn active">Mauzo ya Leo</button>
+                <button onclick="switchTab('wiki-tab', event)" class="tab-btn">Ripoti za Wiki</button>
+                <button onclick="switchTab('mwezi-tab', event)" class="tab-btn">Ripoti za Mwezi</button>
+                <button onclick="switchTab('mwaka-tab', event)" class="tab-btn">Ripoti za Mwaka</button>
+                <button onclick="switchTab('order-tab', event)" class="tab-btn">Oda</button>
+                <button onclick="logout()" class="btn-logout">Toka (Logout)</button>
+            </nav>
+        </header>
+
+        <div class="date-banner">
+            <span id="current-datetime">Tarehe na Wakati</span>
+        </div>
+
+        <main>
+            <!-- 1. MAUZO YA LEO -->
+            <section id="mauzo-tab" class="tab-content active">
+                <h2>Mauzo ya Leo</h2>
+                <div class="card">
+                    <h3>Ingiza Mauzo Mapya</h3>
+                    <form id="sale-form">
+                        <input type="text" id="item-name" placeholder="Jina la Bidhaa" required>
+                        <input type="number" id="item-qty" placeholder="Idadi" required>
+                        <input type="number" id="item-price" placeholder="Gharama/Bei (Tsh)" required>
+                        <button type="submit" class="btn">Hifadhi Mauzo</button>
+                    </form>
+                </div>
+
+                <div class="card">
+                    <h3>Orodha ya Mauzo ya Siku Hii</h3>
+                    <table id="sales-table">
+                        <thead>
+                            <tr>
+                                <th>Jina la Bidhaa</th>
+                                <th>Idadi</th>
+                                <th>Gharama (Tsh)</th>
+                                <th>Jumla</th>
+                                <th>Muda</th>
+                            </tr>
+                        </thead>
+                        <tbody id="sales-list"></tbody>
+                    </table>
+                    <h4>Jumla Kuu ya Leo: <span id="daily-total">0</span> Tsh</h4>
+                </div>
+            </section>
+
+            <!-- 2. RIPOTI ZA WIKI -->
+            <section id="wiki-tab" class="tab-content">
+                <h2>Ripoti za Wiki</h2>
+                <p>Inajumuisha ripoti ya siku 7 zilizopita. Chagua siku kuona bidhaa zilizohifadhiwa:</p>
+                <div class="week-days">
+                    <button onclick="loadWeekDay('Jumatatu')">Jumatatu</button>
+                    <button onclick="loadWeekDay('Jumanne')">Jumanne</button>
+                    <button onclick="loadWeekDay('Jumatano')">Jumatano</button>
+                    <button onclick="loadWeekDay('Alhamisi')">Alhamisi</button>
+                    <button onclick="loadWeekDay('Ijumaa')">Ijumaa</button>
+                    <button onclick="loadWeekDay('Jumamosi')">Jumamosi</button>
+                    <button onclick="loadWeekDay('Jumapili')">Jumapili</button>
+                </div>
+                <div class="card" id="weekday-details" style="margin-top: 15px;">
+                    <h3>Taarifa ya Siku: <span id="selected-day-title">-</span></h3>
+                    <div id="weekday-content">
+                        <p>Bonyeza siku hapo juu kuona mauzo yake kutoka kwenye database.</p>
+                    </div>
+                </div>
+            </section>
+
+            <!-- 3. RIPOTI ZA MWEZI -->
+            <section id="mwezi-tab" class="tab-content">
+                <h2>Ripoti za Mwezi</h2>
+                <div class="card">
+                    <p>Muhtasari wa mwezi huu:</p>
+                    <h3>Jumla ya Mwezi Mzima: <span id="monthly-total">0</span> Tsh</h3>
+                </div>
+            </section>
+
+            <!-- 4. RIPOTI ZA MWAKA -->
+            <section id="mwaka-tab" class="tab-content">
+                <h2>Ripoti za Mwaka</h2>
+                <div class="card">
+                    <input type="text" id="search-month" placeholder="Tafuta mwezi (mfano: Oktoba)..." onkeyup="searchYearlyData()">
+                    <div id="yearly-stats" style="margin-top: 15px;">
+                        <p>Takwimu za mauzo ya mwaka mzima zinaonekana hapa.</p>
+                    </div>
+                </div>
+            </section>
+
+            <!-- 5. ODA (ORDERS) -->
+            <section id="order-tab" class="tab-content">
+                <h2>Sehemu ya Oda (Orders)</h2>
+                <div class="card">
+                    <h3>Andika Oda ya Mteja</h3>
+                    <form id="order-form">
+                        <input type="text" id="order-customer" placeholder="Jina la Mteja" required>
+                        
+                        <div id="order-items-container">
+                            <div class="order-row-item" style="display: flex; gap: 10px; margin-bottom: 10px;">
+                                <input type="text" class="item-name" placeholder="Bidhaa" style="flex: 2;">
+                                <input type="number" class="item-qty" placeholder="Idadi" style="flex: 1;">
+                                <input type="number" class="item-price" placeholder="Gharama" style="flex: 1;">
+                            </div>
+                        </div>
+                        
+                        <button type="button" onclick="addOrderItemRow()" class="btn" style="background-color: #6c757d; margin-bottom: 10px;">+ Ongeza Bidhaa Nyingine</button>
+                        <button type="submit" class="btn" style="background-color: #28a745;">Hifadhi na Tuma Oda</button>
+                    </form>
+                </div>
+
+                <div class="card">
+                    <h3>Oda Zilizowekwa</h3>
+                    <table id="orders-table">
+                        <thead>
+                            <tr>
+                                <th>Mteja</th>
+                                <th>Bidhaa, Idadi & Gharama</th>
+                                <th>Jumla</th>
+                                <th>Tuma (WhatsApp / SMS)</th>
+                            </tr>
+                        </thead>
+                        <tbody id="orders-list"></tbody>
+                    </table>
+                </div>
+            </section>
+        </main>
+    </div>
+
+    <!-- JAVASCRIPT IMESUKWA NDANI YA HTML HIYOHIYOH -->
+    <script>
+        window.onload = function() {
+            const now = new Date();
+            const options = { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' };
+            document.getElementById('current-datetime').innerText = "Leo: " + now.toLocaleDateString('sw-TZ', options);
+
+            const savedEmail = localStorage.getItem('saved_email');
+            const savedPass = localStorage.getItem('saved_pass');
+            if (savedEmail && savedPass) {
+                document.getElementById('login-email').value = savedEmail;
+                document.getElementById('login-password').value = savedPass;
+                document.getElementById('remember-me').checked = true;
+            }
+
+            loadTodaySales();
+        };
+
+        function toggleAuth(type) {
+            document.getElementById('login-box').style.display = 'none';
+            document.getElementById('signup-box').style.display = 'none';
+            document.getElementById('forgot-box').style.display = 'none';
+
+            if (type === 'signup') {
+                document.getElementById('signup-box').style.display = 'block';
+            } else if (type === 'forgot') {
+                document.getElementById('forgot-box').style.display = 'block';
+            } else {
+                document.getElementById('login-box').style.display = 'block';
+            }
+        }
+
+        document.getElementById('login-form').addEventListener('submit', function(e) {
+            e.preventDefault();
+            const email = document.getElementById('login-email').value;
+            const pass = document.getElementById('login-password').value;
+            const remember = document.getElementById('remember-me').checked;
+
+            if (remember) {
+                localStorage.setItem('saved_email', email);
+                localStorage.setItem('saved_pass', pass);
+            } else {
+                localStorage.removeItem('saved_email');
+                localStorage.removeItem('saved_pass');
+            }
+
+            document.getElementById('auth-container').style.display = 'none';
+            document.getElementById('dashboard-container').style.display = 'block';
+        });
+
+        document.getElementById('signup-form').addEventListener('submit', function(e) {
+            e.preventDefault();
+            alert('Usajili umefanikiwa! Tafadhali ingia sasa.');
+            toggleAuth('login');
+        });
+
+        document.getElementById('forgot-form').addEventListener('submit', function(e) {
+            e.preventDefault();
+            const email = document.getElementById('forgot-email').value;
+            const newPass = document.getElementById('new-password').value;
+
+            localStorage.setItem('saved_email', email);
+            localStorage.setItem('saved_pass', newPass);
+
+            alert('Neno la siri limebadilishwa kikamilifu! Unaweza kuingia sasa.');
+            document.getElementById('login-email').value = email;
+            document.getElementById('login-password').value = newPass;
+            toggleAuth('login');
+        });
+
+        function logout() {
+            document.getElementById('dashboard-container').style.display = 'none';
+            document.getElementById('auth-container').style.display = 'flex';
+        }
+
+        function switchTab(tabId, event) {
+            const contents = document.querySelectorAll('.tab-content');
+            contents.forEach(content => content.classList.remove('active'));
+
+            const buttons = document.querySelectorAll('.tab-btn');
+            buttons.forEach(btn => btn.classList.remove('active'));
+
+            document.getElementById(tabId).classList.add('active');
+            event.currentTarget.classList.add('active');
+        }
+
+        function getTodayName() {
+            const days = ['Jumapili', 'Jumatatu', 'Jumanne', 'Jumatano', 'Alhamisi', 'Ijumaa', 'Jumamosi'];
+            return days[new Date().getDay()];
+        }
+
+        // ==========================================
+        // SEHEMU YA KUTUMA DATA KWENDA PHP NA MYSQL
+        // ==========================================
+        function saveSaleToDB(name, qty, price, total, time) {
+            let currentDay = getTodayName();
+            
+            let saleData = {
+                day: currentDay,
+                name: name,
+                qty: qty,
+                price: price,
+                total: total,
+                time: time
+            };
+
+            // Kutuma data kwenda faili la PHP
+            fetch('save_sale.php', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                },
+                body: JSON.stringify(saleData)
+            })
+            .then(response => response.json())
+            .then(data => {
+                console.log(data.message);
+                loadTodaySales(); // Pakia upya meza baada ya kuhifadhi
+            })
+            .catch((error) => {
+                console.error('Hitilafu:', error);
+            });
+        }
+
+        // Kusoma data za leo kutoka MySQL kupitia PHP
+        function loadTodaySales() {
+            let currentDay = getTodayName();
+            const tableList = document.getElementById('sales-list');
+            tableList.innerHTML = '';
+            let totalSalesAmount = 0;
+
+            fetch(`get_sales.php?day=${currentDay}`)
+            .then(response => response.json())
+            .then(daySales => {
+                daySales.forEach(sale => {
+                    const newRow = document.createElement('tr');
+                    newRow.innerHTML = `<td>${sale.name}</td><td>${sale.qty}</td><td>${sale.price}</td><td>${sale.total}</td><td>${sale.time}</td>`;
+                    tableList.appendChild(newRow);
+                    totalSalesAmount += parseFloat(sale.total);
+                });
+
+                document.getElementById('daily-total').innerText = totalSalesAmount;
+                document.getElementById('monthly-total').innerText = totalSalesAmount;
+            })
+            .catch(error => console.error('Imeshindikana kupata data:', error));
+        }
+
+        document.getElementById('sale-form').addEventListener('submit', function(e) {
+            e.preventDefault();
+            const name = document.getElementById('item-name').value;
+            const qty = parseInt(document.getElementById('item-qty').value);
+            const price = parseFloat(document.getElementById('item-price').value);
+            const total = qty * price;
+            const timeNow = new Date().toLocaleTimeString();
+
+            saveSaleToDB(name, qty, price, total, timeNow);
+            document.getElementById('sale-form').reset();
+            alert('Mauzo yamehifadhiwa kwenye database ya MySQL!');
+        });
+
+        function addOrderItemRow() {
+            const container = document.getElementById('order-items-container');
+            const row = document.createElement('div');
+            row.className = 'order-row-item';
+            row.style.display = 'flex';
+            row.style.gap = '10px';
+            row.style.marginBottom = '10px';
+            row.innerHTML = `
+                <input type="text" class="item-name" placeholder="Bidhaa" style="flex: 2;">
+                <input type="number" class="item-qty" placeholder="Idadi" style="flex: 1;">
+                <input type="number" class="item-price" placeholder="Gharama" style="flex: 1;">
+            `;
+            container.appendChild(row);
+        }
+
+        document.getElementById('order-form').addEventListener('submit', function(e) {
+            e.preventDefault();
+            const customerName = document.getElementById('order-customer').value;
+            const nameInputs = document.querySelectorAll('.item-name');
+            const qtyInputs = document.querySelectorAll('.item-qty');
+            const priceInputs = document.querySelectorAll('.item-price');
+            const timeNow = new Date().toLocaleTimeString();
+
+            let orderSummaryText = "";
+            let grandTotal = 0;
+            let countSaved = 0;
+
+            for (let i = 0; i < nameInputs.length; i++) {
+                let bName = nameInputs[i].value.trim();
+                let bQty = parseInt(qtyInputs[i].value) || 0;
+                let bPrice = parseFloat(priceInputs[i].value) || 0;
+
+                if (bName !== "" && bQty > 0) {
+                    let bTotal = bQty * bPrice;
+                    countSaved++;
+                    orderSummaryText += `${countSaved}. ${bName} (Idadi: ${bQty}, Bei: ${bPrice})<br>`;
+                    grandTotal += bTotal;
+
+                    saveSaleToDB(`Oda (${customerName}): ${bName}`, bQty, bPrice, bTotal, timeNow);
+                }
+            }
+
+            if (countSaved === 0) {
+                alert('Tafadhali jaza angalau bidhaa moja!');
+                return;
+            }
+
+            const ordersList = document.getElementById('orders-list');
+            const orderRow = document.createElement('tr');
+            orderRow.innerHTML = `
+                <td><b>${customerName}</b></td>
+                <td>${orderSummaryText}</td>
+                <td><b>${grandTotal} Tsh</b></td>
+                <td>
+                    <button onclick="shareWhatsApp('${customerName}', '${orderSummaryText.replace(/<br>/g, ', ')}', ${grandTotal})" style="background: #25d366; color: white; border: none; padding: 6px 10px; cursor: pointer; border-radius: 4px; margin-right: 5px; font-weight: bold;">WhatsApp</button>
+                    <button onclick="shareSMS('${customerName}', '${orderSummaryText.replace(/<br>/g, ', ')}', ${grandTotal})" style="background: #ffc107; color: black; border: none; padding: 6px 10px; cursor: pointer; border-radius: 4px; font-weight: bold;">SMS</button>
+                </td>
+            `;
+            ordersList.appendChild(orderRow);
+
+            document.getElementById('order-form').reset();
+            document.getElementById('order-items-container').innerHTML = `
+                <div class="order-row-item" style="display: flex; gap: 10px; margin-bottom: 10px;">
+                    <input type="text" class="item-name" placeholder="Bidhaa" style="flex: 2;">
+                    <input type="number" class="item-qty" placeholder="Idadi" style="flex: 1;">
+                    <input type="number" class="item-price" placeholder="Gharama" style="flex: 1;">
+                </div>
+            `;
+            
+            alert('Oda imehifadhiwa kwa mafanikio!');
+        });
+
+        function loadWeekDay(day) {
+            document.getElementById('selected-day-title').innerText = day;
+            let contentDiv = document.getElementById('weekday-content');
+
+            fetch(`get_sales.php?day=${day}`)
+            .then(response => response.json())
+            .then(daySales => {
+                if (daySales.length === 0) {
+                    contentDiv.innerHTML = `<p>Hakuna mauzo yaliyohifadhiwa kwa siku ya <b>${day}</b>.</p>`;
+                    return;
+                }
+
+                let htmlTable = `
+                    <table style="width:100%; border-collapse: collapse; margin-top:10px;">
+                        <thead>
+                            <tr style="background:#f8f9fa;">
+                                <th style="border:1px solid #ddd; padding:8px;">Bidhaa</th>
+                                <th style="border:1px solid #ddd; padding:8px;">Idadi</th>
+                                <th style="border:1px solid #ddd; padding:8px;">Gharama</th>
+                                <th style="border:1px solid #ddd; padding:8px;">Jumla</th>
+                                <th style="border:1px solid #ddd; padding:8px;">Muda</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                `;
+
+                let dayTotal = 0;
+                daySales.forEach(item => {
+                    htmlTable += `
+                        <tr>
+                            <td style="border:1px solid #ddd; padding:8px;">${item.name}</td>
+                            <td style="border:1px solid #ddd; padding:8px;">${item.qty}</td>
+                            <td style="border:1px solid #ddd; padding:8px;">${item.price}</td>
+                            <td style="border:1px solid #ddd; padding:8px;">${item.total}</td>
+                            <td style="border:1px solid #ddd; padding:8px;">${item.time}</td>
+                        </tr>
+                    `;
+                    dayTotal += parseFloat(item.total);
+                });
+
+                htmlTable += `</tbody></table><h4 style="margin-top:15px;">Jumla ya Siku ya ${day}: ${dayTotal} Tsh</h4>`;
+                contentDiv.innerHTML = htmlTable;
+            })
+            .catch(error => console.error('Hitilafu:', error));
+        }
+
+        function shareWhatsApp(customer, items, cost) {
+            const message = `Habari ${customer}, oda yako inayohusisha: ${items} yenye jumla ya Tsh ${cost} imepokelewa.`;
+            window.open(`https://wa.me/?text=${encodeURIComponent(message)}`, '_blank');
+        }
+
+        function shareSMS(customer, items, cost) {
+            const message = `Habari ${customer}, oda yako ya (${items}) yenye thamani ya Tsh ${cost} imepokelewa.`;
+            window.open(`sms:?body=${encodeURIComponent(message)}`);
+        }
+
+        function searchYearlyData() {
+            let query = document.getElementById('search-month').value.toLowerCase();
+            let stats = document.getElementById('yearly-stats');
+            if(query) {
+                stats.innerHTML = `<p>Matokeo ya utafutaji wa mwezi: <b>${query}</b> yanaonyesha takwimu kutoka kwenye database.</p>`;
+            } else {
+                stats.innerHTML = `<p>Takwimu za mwaka mzima zinaonekana hapa.</p>`;
+            }
+        }
+    </script>
+</body>
+</html>
